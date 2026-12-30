@@ -28,7 +28,8 @@ function run(...args) {
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-copyFileSync(path.join(here, 'export_presets.cfg'), path.join(root, 'export_presets.cfg'));
+// Under another name in web/, because the author's .gitignore leaves out every export_presets.cfg
+copyFileSync(path.join(here, 'presets.cfg'), path.join(root, 'export_presets.cfg'));
 console.log('importing');
 await run('--import');
 console.log('exporting');
