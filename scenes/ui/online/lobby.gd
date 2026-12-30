@@ -2,17 +2,13 @@ class_name OnlineLobbyMenu
 extends BaseMenuPanel
 
 @onready var relay: OnlineRelay = $"/root/Relay"
-@onready var online: OnlineService = $"/root/Online"
 @onready var map_list_service: GlobalMapManager = $"/root/MapManager"
-@onready var switcher: SceneManager = $"/root/SceneSwitcher"
-@onready var match_setup: MatchSetupData = $"/root/MatchSetup"
 @onready var start_button: TextureButton = $"widgets/start_button"
 @onready var back_button: TextureButton = $"widgets/back_button"
+@onready var change_button: TextureButton = $"widgets/change_button"
 @onready var minimap: Minimap = $"widgets/minimap"
 @onready var join_code_label: Label = $"widgets/join_code/label"
 
-@onready var widgets: Control = $"widgets"
-@onready var downloading_label: Label = $"downloading"
 @onready var turn_config: TurnConfigView = $"widgets/TurnConfig"
 
 @onready var player_panels: Array[OnlineLobbyPlayer] = [
@@ -37,70 +33,102 @@ var hq_templates: Array[String] = [
 	"futuristic_hq",
 	"feudal_hq",
 ]
-var server_state: Dictionary[String, Variant] = {}
 
 
 func _ready() -> void:
 	super._ready()
-	relay.player_connected.connect(_on_player_connected)
-	relay.player_disconnected.connect(_on_player_disconnected)
-	relay.server_disconnected.connect(_on_server_disconnected)
-	turn_config.configuration_changed.connect(_on_turn_config_changed)
-
-	relay.message_received.connect(_on_message_incoming)
+	relay.room_changed.connect(_on_room_changed)
+	relay.lobby_changed.connect(_on_lobby_changed)
+	relay.lobby_request.connect(_on_lobby_request)
+	turn_config.configuration_changed.connect(_share_lobby)
 
 	for panel: OnlineLobbyPlayer in player_panels:
 		panel.player_joined.connect(_on_player_joined_side)
 		panel.player_left.connect(_on_player_left_side)
-		panel.state_changed.connect(_on_panel_state_changed)
-		panel.swap_happened.connect(_on_panel_swap)
+		panel.state_changed.connect(_on_panel_changed)
+		panel.swap_happened.connect(_on_panel_changed)
 	for label: ConnectedPlayerPanel in player_labels:
 		label.kick_requested.connect(_on_player_kick_requested)
 
 
 func show_panel() -> void:
 	super.show_panel()
-
-	if map_list_service._is_bundled(relay.selected_map) or map_list_service._is_online(relay.selected_map):
-
-		_prepare_initial_panel_state(relay.selected_map)
-	else:
-		_download_map_data(relay.selected_map)
-
-
-func _download_map_data(map_name: String) -> void:
-	widgets.hide()
-	downloading_label.show()
-
-	var result: bool = await online.download_map(map_name)
-
-	downloading_label.hide()
-	widgets.show()
-
-	if result:
-		_prepare_initial_panel_state(map_name)
-	else:
-		_on_back_button_pressed()
-
-
-func _prepare_initial_panel_state(map_name: String) -> void:
-	if relay.match_in_progress:
-		widgets.hide()
-		while not relay.match_state_available:
-			await get_tree().create_timer(0.1).timeout
-		load_game_from_state(relay.match_state)
-		return
-
-	_fill_map_data(map_name)
-	join_code_label.set_text(tr("TR_JOIN_CODE") + " " + relay.join_code)
-	_fill_player_labels()
-	_apply_server_state()
-	if Relay.is_server():
-		turn_config.unlock_buttons()
-	else:
-		turn_config.lock_buttons()
+	_fill_lobby()
 	await get_tree().create_timer(0.1).timeout
 	_manage_start_button(true)
+
+
+## Draws everything again from what the host shared. The host shares the first version.
+func _fill_lobby() -> void:
+	var lobby: Dictionary = relay.get_lobby()
+	_fill_map_data(relay.get_map())
+	join_code_label.set_text(tr("TR_JOIN_CODE") + " " + DevsListened.code)
+	_fill_player_labels()
+	if not lobby.is_empty():
+		_apply_lobby(lobby)
+	_lock_sides()
+
+	change_button.visible = relay.is_server()
+	if relay.is_server():
+		turn_config.unlock_buttons()
+		if lobby.is_empty():
+			_share_lobby()
+	else:
+		turn_config.lock_buttons()
+	_manage_start_button(false)
+
+
+func _apply_lobby(lobby: Dictionary) -> void:
+	turn_config.set_turn_limit(int(lobby["turn_limit"]))
+	turn_config.set_time_limit(int(lobby["time_limit"]))
+
+	var index: int = 0
+	for side: Dictionary in lobby["sides"]:
+		var player: int = int(side["peer_id"])
+		player_panels[index].fill_panel(side["side"])
+		player_panels[index]._set_ap(int(side["ap"]))
+		player_panels[index]._set_team(int(side["team"]))
+		player_panels[index]._set_peer_id(player if relay.players.has(player) else -1)
+		player_panels[index]._set_type(side["type"])
+		index += 1
+
+
+## Everyone plays one side. With a side of their own, the host sets which others are for the computer.
+func _lock_sides() -> void:
+	var has_side: bool = false
+	for panel: OnlineLobbyPlayer in player_panels:
+		if panel.player_peer_id == relay.peer_id:
+			has_side = true
+	for panel: OnlineLobbyPlayer in player_panels:
+		if not has_side or panel.player_peer_id == relay.peer_id:
+			panel.unlock_side()
+		elif relay.is_server():
+			panel.switch_to_ai()
+		else:
+			panel.lock_side()
+
+
+func _get_sides() -> Array[Dictionary]:
+	var sides: Array[Dictionary] = []
+	for panel: OnlineLobbyPlayer in player_panels:
+		if panel.is_visible():
+			sides.append({
+				"side": panel.side,
+				"ap": panel.ap,
+				"team": panel.team,
+				"type": panel.type,
+				"peer_id": panel.player_peer_id
+			})
+	return sides
+
+
+func _share_lobby() -> void:
+	if relay.is_server():
+		relay.share_lobby({
+			"turn_limit": turn_config.turn_limit,
+			"time_limit": turn_config.time_limit,
+			"sides": _get_sides()
+		})
 
 
 func _manage_start_button(grab: bool) -> void:
@@ -146,9 +174,11 @@ func _fill_player_labels() -> void:
 		label.hide()
 
 	var index: int = 0
-	for player_peer_id: int in Relay.players:
+	for player_peer_id: int in relay.players:
+		if index >= player_labels.size():
+			break
 		player_labels[index].show()
-		player_labels[index].bind_player(player_peer_id, Dict.map_variant(Relay.players[player_peer_id]))
+		player_labels[index].bind_player(player_peer_id, Dict.map_variant(relay.players[player_peer_id]))
 		index += 1
 
 
@@ -199,261 +229,81 @@ func _lookup_side(data: Dictionary[String, Variant]) -> String:
 
 
 func _on_back_button_pressed() -> void:
-	if downloading_label.is_visible():
-		return
-
 	super._on_back_button_pressed()
-
 	relay.close_game()
-	main_menu.close_online_lobby()
 
 
-func _on_player_connected(peer_id: int, _player_info: Dictionary[String, Variant]) -> void:
-	if not is_visible():
+func _on_room_changed() -> void:
+	if not is_visible_in_tree() or not relay.in_room:
 		return
-
-	_fill_player_labels()
-	if relay.is_server() and peer_id != relay.peer_id:
-		var state: Dictionary[String, Variant] = {
-			"turn_limit": turn_config.turn_limit,
-			"time_limit": turn_config.time_limit,
-			"panels": {}
-		}
-		for panel: OnlineLobbyPlayer in player_panels:
-			state["panels"][panel.index] = {
-				"type": panel.type,
-				"side": panel.side,
-				"peer_id": panel.player_peer_id,
-				"ap": panel.ap,
-				"team": panel.team
-			}
-		relay.message_direct(peer_id, {
-			"type": "state",
-			"state": state
-		})
-		#_set_lobby_state.rpc_id(peer_id, state)
-	for panel: OnlineLobbyPlayer in player_panels:
-		panel._update_join_label()
+	_fill_lobby()
+	# Without the side of someone who left.
+	_share_lobby()
 
 
-func _on_player_disconnected(peer_id: int) -> void:
-	if not is_visible():
+func _on_lobby_changed() -> void:
+	# The host's own screen is where the changes come from.
+	if is_visible_in_tree() and not relay.is_server() and relay.get_map() != "":
+		_fill_lobby()
+
+
+## For the host: another player takes a side, or gives it up.
+func _on_lobby_request(request: Dictionary[String, Variant], sender: int) -> void:
+	var index: int = int(request["index"])
+	if not is_visible_in_tree() or index < 0 or index >= player_panels.size() or not player_panels[index].is_visible():
 		return
-
-	_fill_player_labels()
-	for panel: OnlineLobbyPlayer in player_panels:
-		if panel.player_peer_id == peer_id:
-			panel._set_peer_id(-1)
+	var panel: OnlineLobbyPlayer = player_panels[index]
+	if request["take"]:
+		for other: OnlineLobbyPlayer in player_panels:
+			if other.player_peer_id == sender:
+				return
+		if panel.player_peer_id == -1 and panel.type == "human":
+			panel._set_peer_id(sender)
+	elif panel.player_peer_id == sender:
+		panel._set_peer_id(-1)
+	_share_lobby()
 	_manage_start_button(false)
-
-
-func _on_server_disconnected() -> void:
-	if not is_visible():
-		return
-
-	_on_back_button_pressed()
 
 
 func _on_start_button_pressed() -> void:
 	audio.play("menu_click")
-	relay.game_start()
-	#_load_multiplayer_game.rpc()
-
-
-func _on_message_incoming(message: Dictionary[String, Variant]) -> void:
-	if message["action"] == "game_start":
-		_load_multiplayer_game()
-		return
-	if message["action"] == "message":
-		_handle_message(Dict.map_variant(message["payload"]))
-
-
-func _handle_message(message: Dictionary[String, Variant]) -> void:
-	if message["type"] == "state":
-		_set_lobby_state(Dict.map_variant(message["state"]))
-	if message["type"] == "player_joined_side":
-		_player_joined_a_side(int(message["peer_id"]), int(message["index"]))
-	if message["type"] == "player_left_side":
-		_player_left_a_side(int(message["index"]))
-	if message["type"] == "player_panel_updated":
-		_update_panel_state(int(message["index"]), int(message["ap"]), int(message["team"]), str(message["ptype"]))
-	if message["type"] == "player_panel_swap":
-		_swap_panel(int(message["index"]))
-	if message["type"] == "match_state":
-		relay._set_match_state(Dict.map_variant(message["state"]))
-	if message["type"] == "kick":
-		_kick_player()
-	if message["type"] == "turn_config_updated":
-		_update_turn_config(int(message["turn_limit"]), int(message["time_limit"]))
-
-
-#@rpc("call_local", "reliable")
-func _load_multiplayer_game() -> void:
-	match_setup.reset()
-	match_setup.map_name = relay.selected_map
-	match_setup.is_multiplayer = true
-	match_setup.turn_limit = turn_config.turn_limit
-	match_setup.time_limit = turn_config.time_limit
-
-	for player: OnlineLobbyPlayer in player_panels:
-		if player.player_peer_id != -1 or player.type == "ai":
-			match_setup.add_player(player.side, player.ap, player.type, true, player.team, player.player_peer_id)
-
-	hide()
-	switcher.board_online()
+	relay.start_match(relay.get_map(), _get_sides(), turn_config.turn_limit, turn_config.time_limit)
 
 
 func _on_player_joined_side(index: int) -> void:
-	for panel: OnlineLobbyPlayer in player_panels:
-		if panel.index != index:
-			if relay.is_server():
-				panel.switch_to_ai()
-			else:
-				panel.lock_side()
-	relay.message_broadcast({
-		"type": "player_joined_side",
-		"peer_id": relay.peer_id,
-		"index": index
-	})
-	#for peer_id in multiplayer_srv.players:
-	#	if peer_id != relay.peer_id:
-	#		_player_joined_a_side.rpc_id(peer_id, multiplayer.get_unique_id(), index)
-	_manage_start_button(false)
+	_change_side(index, true)
 
 
 func _on_player_left_side(index: int) -> void:
-	for panel: OnlineLobbyPlayer in player_panels:
-		if panel.index != index:
-			panel.unlock_side()
-	relay.message_broadcast({
-		"type": "player_left_side",
-		"index": index
-	})
-	#for peer_id in multiplayer_srv.players:
-	#	if peer_id != multiplayer.get_unique_id():
-	#		_player_left_a_side.rpc_id(peer_id, index)
+	_change_side(index, false)
+
+
+func _change_side(index: int, take: bool) -> void:
+	_lock_sides()
+	if relay.is_server():
+		_share_lobby()
+	else:
+		relay.ask_in_lobby({"index": index, "take": take})
 	_manage_start_button(false)
 
 
-func _on_panel_state_changed(index: int) -> void:
-	relay.message_broadcast({
-		"type": "player_panel_updated",
-		"index": index,
-		"ap": player_panels[index].ap,
-		"team": player_panels[index].team,
-		"ptype": player_panels[index].type
-	})
-	#for peer_id in multiplayer_srv.players:
-	#	if peer_id != multiplayer.get_unique_id():
-	#		_update_panel_state.rpc_id(peer_id, index, player_panels[index].ap, player_panels[index].team, player_panels[index].type)
+func _on_panel_changed(_index: int) -> void:
+	_share_lobby()
 	_manage_start_button(false)
-
-
-func _on_panel_swap(index: int) -> void:
-	relay.message_broadcast({
-		"type": "player_panel_swap",
-		"index": index
-	})
-	#for peer_id in multiplayer_srv.players:
-	#	if peer_id != multiplayer.get_unique_id():
-	#		_swap_panel.rpc_id(peer_id, index)
-
-
-#@rpc("any_peer", "reliable")
-func _player_joined_a_side(peer_id: int, index: int) -> void:
-	player_panels[index]._set_peer_id(peer_id)
-	_manage_start_button(false)
-
-
-#@rpc("any_peer", "reliable")
-func _player_left_a_side(index: int) -> void:
-	player_panels[index]._set_peer_id(-1)
-	_manage_start_button(false)
-
-
-#@rpc("any_peer", "reliable")
-func _set_lobby_state(state: Dictionary[String, Variant]) -> void:
-	server_state = state
-
-
-func _apply_server_state() -> void:
-	var int_index: int
-	if not server_state.is_empty():
-		turn_config.set_turn_limit(int(server_state["turn_limit"]))
-		turn_config.set_time_limit(int(server_state["time_limit"]))
-
-		var panels_state: Dictionary[String, Variant] = Dict.map_variant(server_state["panels"])
-		for index: String in panels_state:
-			int_index = int(index)
-			if player_panels[int_index].is_visible():
-				player_panels[int_index].fill_panel(panels_state[index]["side"])
-				if panels_state[index]["peer_id"] != null:
-					player_panels[int_index]._set_peer_id(int(panels_state[index]["peer_id"]))
-				player_panels[int_index]._set_ap(int(panels_state[index]["ap"]))
-				player_panels[int_index]._set_team(panels_state[index]["team"])
-				player_panels[int_index]._set_type(panels_state[index]["type"])
-	server_state = {}
-
-
-#@rpc("any_peer", "reliable")
-func _update_panel_state(index: int, ap: int, team: int, type: String) -> void:
-	player_panels[index]._set_ap(ap)
-	player_panels[index]._set_team(team)
-	player_panels[index]._set_type(type)
-
-
-#@rpc("any_peer", "reliable")
-func _swap_panel(index: int) -> void:
-	player_panels[index]._perform_panel_swap()
-
-
-func load_game_from_state(state: Dictionary[String, Variant]) -> void:
-	match_setup.reset()
-
-	match_setup.map_name = state["map_name"]
-	match_setup.restore_save_id = "multiplayer"
-	match_setup.is_multiplayer = true
-	for player: Dictionary in state["players"]:
-		var int_peer_id: int = int(player["peer_id"])
-		if int_peer_id != -1:
-			int_peer_id = int(int_peer_id)
-		match_setup.add_player(
-			player["side"],
-			player["ap"],
-			player["type"],
-			player["alive"],
-			player["team"],
-			int_peer_id
-		)
-
-	switcher.board_online()
 
 
 func _on_player_kick_requested(player_peer_id: int) -> void:
-	if Relay.is_server():
-		relay.message_direct(player_peer_id, {
-			"type": "kick"
-		})
-		back_button.grab_focus()
+	relay.kick(player_peer_id)
+	back_button.grab_focus()
 
 
-func _kick_player() -> void:
-	_on_back_button_pressed()
+func _on_change_button_pressed() -> void:
+	audio.play("menu_click")
+	relay.pick_other_map()
 
 
-func _update_turn_config(turn_limit: int, time_limit: int) -> void:
-	turn_config.set_turn_limit(turn_limit)
-	turn_config.set_time_limit(time_limit)
-
-
-func _on_turn_config_changed() -> void:
-	relay.message_broadcast({
-		"type": "turn_config_updated",
-		"turn_limit": turn_config.turn_limit,
-		"time_limit": turn_config.time_limit
-	})
-
-
-func _on_copy_button_pressed() -> void:
-	DisplayServer.clipboard_set(Relay.join_code)
+## The site has a sheet with the link, the code and friends to invite.
+func _on_invite_button_pressed() -> void:
 	SimpleAudioLibrary.play("menu_click")
+	if not DevsListened.invite():
+		DisplayServer.clipboard_set(DevsListened.code)

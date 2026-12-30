@@ -128,64 +128,7 @@ _data = {
 [node name="online" unique_id=355382929 instance=ExtResource("1")]
 script = ExtResource("2")
 
-[node name="register" type="Control" parent="widgets" parent_id_path=PackedInt32Array(2034454597) index="0" unique_id=229469628]
-visible = false
-anchors_preset = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="header" type="Label" parent="widgets/register" index="0" unique_id=1531046162]
-layout_mode = 0
-anchor_right = 1.0
-offset_top = 30.0
-offset_bottom = 90.0
-theme_override_fonts/font = ExtResource("3_vc4q3")
-theme_override_font_sizes/font_size = 42
-text = "TR_WELCOME_ONLINE"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="description" type="Label" parent="widgets/register" index="1" unique_id=80772177]
-custom_minimum_size = Vector2(960, 200)
-layout_mode = 0
-anchor_left = 0.1
-anchor_top = 0.5
-anchor_right = 0.9
-anchor_bottom = 0.5
-offset_top = -150.0
-offset_bottom = 50.0
-theme_override_fonts/font = ExtResource("3_vc4q3")
-theme_override_font_sizes/font_size = 30
-text = "TR_NEED_REGISTER"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="register_button" type="TextureButton" parent="widgets/register" index="2" unique_id=1621472160]
-layout_mode = 0
-offset_left = 400.0
-offset_top = 450.0
-offset_right = 800.0
-offset_bottom = 550.0
-texture_normal = ExtResource("4_s7jy4")
-texture_pressed = ExtResource("5_bdg7k")
-texture_hover = ExtResource("6_a7skv")
-texture_focused = ExtResource("6_a7skv")
-
-[node name="label" type="Label" parent="widgets/register/register_button" index="0" unique_id=1603554716]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_fonts/font = ExtResource("7_o8rsi")
-theme_override_font_sizes/font_size = 42
-text = "TR_REGISTER"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="online" type="Control" parent="widgets" parent_id_path=PackedInt32Array(2034454597) index="1" unique_id=1140389522]
+[node name="online" type="Control" parent="widgets" parent_id_path=PackedInt32Array(2034454597) index="0" unique_id=1140389522]
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -202,71 +145,12 @@ anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="upload_button" type="TextureButton" parent="widgets/online/maps/main" index="0" unique_id=1923367369]
+[node name="create_button" type="TextureButton" parent="widgets/online/maps/main" index="0" unique_id=416555493]
 layout_mode = 0
-offset_left = 100.0
-offset_top = 100.0
-offset_right = 500.0
-offset_bottom = 200.0
-texture_normal = ExtResource("4_s7jy4")
-texture_pressed = ExtResource("5_bdg7k")
-texture_hover = ExtResource("6_a7skv")
-texture_focused = ExtResource("6_a7skv")
-
-[node name="label" type="Label" parent="widgets/online/maps/main/upload_button" index="0" unique_id=763763904]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_fonts/font = ExtResource("7_o8rsi")
-theme_override_font_sizes/font_size = 42
-text = "TR_UPLOAD_MAP"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="download_button" type="TextureButton" parent="widgets/online/maps/main" index="1" unique_id=1849119889]
-layout_mode = 0
-offset_left = 100.0
-offset_top = 250.0
-offset_right = 500.0
-offset_bottom = 350.0
-texture_normal = ExtResource("4_s7jy4")
-texture_pressed = ExtResource("5_bdg7k")
-texture_hover = ExtResource("6_a7skv")
-texture_focused = ExtResource("6_a7skv")
-
-[node name="label" type="Label" parent="widgets/online/maps/main/download_button" index="0" unique_id=819451519]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_fonts/font = ExtResource("7_o8rsi")
-theme_override_font_sizes/font_size = 42
-text = "TR_DOWNLOAD_MAP"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="nickname" type="LineEdit" parent="widgets/online/maps/main" index="2" unique_id=1347487397]
-layout_mode = 0
-offset_left = 700.0
-offset_right = 1100.0
-offset_bottom = 40.0
-theme_override_fonts/font = ExtResource("3_vc4q3")
-theme_override_font_sizes/font_size = 30
-placeholder_text = "TR_NICKNAME"
-alignment = 1
-max_length = 20
-
-[node name="create_button" type="TextureButton" parent="widgets/online/maps/main" index="3" unique_id=416555493]
-layout_mode = 0
-offset_left = 700.0
-offset_top = 50.0
-offset_right = 1100.0
-offset_bottom = 150.0
+offset_left = 400.0
+offset_top = 80.0
+offset_right = 800.0
+offset_bottom = 180.0
 texture_normal = ExtResource("4_s7jy4")
 texture_pressed = ExtResource("5_bdg7k")
 texture_hover = ExtResource("6_a7skv")
@@ -285,23 +169,23 @@ text = "TR_CREATE_GAME"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="join_code" type="LineEdit" parent="widgets/online/maps/main" index="4" unique_id=2072697490]
+[node name="join_code" type="LineEdit" parent="widgets/online/maps/main" index="1" unique_id=2072697490]
 layout_mode = 0
-offset_left = 700.0
+offset_left = 400.0
 offset_top = 250.0
-offset_right = 1100.0
+offset_right = 800.0
 offset_bottom = 290.0
 theme_override_fonts/font = ExtResource("3_vc4q3")
 theme_override_font_sizes/font_size = 30
 placeholder_text = "TR_JOIN_CODE"
 alignment = 1
-max_length = 20
+max_length = 8
 
-[node name="join_button" type="TextureButton" parent="widgets/online/maps/main" index="5" unique_id=1404299815]
+[node name="join_button" type="TextureButton" parent="widgets/online/maps/main" index="2" unique_id=1404299815]
 layout_mode = 0
-offset_left = 700.0
+offset_left = 400.0
 offset_top = 300.0
-offset_right = 1100.0
+offset_right = 800.0
 offset_bottom = 400.0
 texture_normal = ExtResource("4_s7jy4")
 texture_pressed = ExtResource("5_bdg7k")
@@ -321,148 +205,19 @@ text = "TR_JOIN_GAME"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="upload" type="Control" parent="widgets/online/maps" index="1" unique_id=1845490545]
-visible = false
-anchors_preset = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="description" type="Label" parent="widgets/online/maps/upload" index="0" unique_id=180937020]
+[node name="problem" type="Label" parent="widgets/online/maps/main" index="3"]
 layout_mode = 0
-anchor_left = 0.1
-anchor_top = 0.5
-anchor_right = 0.9
-anchor_bottom = 0.5
-offset_top = -150.0
-offset_bottom = -100.0
+offset_left = 50.0
+offset_top = -60.0
+offset_right = 1150.0
+offset_bottom = 40.0
 theme_override_fonts/font = ExtResource("3_vc4q3")
 theme_override_font_sizes/font_size = 30
-text = "TR_SELECTED_MAP"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="name" type="Label" parent="widgets/online/maps/upload" index="1" unique_id=373010976]
-layout_mode = 0
-anchor_left = 0.1
-anchor_top = 0.5
-anchor_right = 0.9
-anchor_bottom = 0.5
-offset_top = -80.0
-offset_bottom = -30.0
-theme_override_fonts/font = ExtResource("3_vc4q3")
-theme_override_font_sizes/font_size = 30
-text = "name"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="confirm_upload_button" type="TextureButton" parent="widgets/online/maps/upload" index="2" unique_id=698799204]
-layout_mode = 0
-offset_left = 400.0
-offset_top = 200.0
-offset_right = 800.0
-offset_bottom = 300.0
-texture_normal = ExtResource("4_s7jy4")
-texture_pressed = ExtResource("5_bdg7k")
-texture_hover = ExtResource("6_a7skv")
-texture_focused = ExtResource("6_a7skv")
-
-[node name="label" type="Label" parent="widgets/online/maps/upload/confirm_upload_button" index="0" unique_id=1621352324]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_fonts/font = ExtResource("7_o8rsi")
-theme_override_font_sizes/font_size = 42
-text = "TR_CONFIRM"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="change_button" type="TextureButton" parent="widgets/online/maps/upload" index="3" unique_id=949460215]
-layout_mode = 0
-offset_left = 400.0
-offset_top = 320.0
-offset_right = 800.0
-offset_bottom = 420.0
-texture_normal = ExtResource("4_s7jy4")
-texture_pressed = ExtResource("5_bdg7k")
-texture_hover = ExtResource("6_a7skv")
-texture_focused = ExtResource("6_a7skv")
-
-[node name="label" type="Label" parent="widgets/online/maps/upload/change_button" index="0" unique_id=1718932050]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_fonts/font = ExtResource("7_o8rsi")
-theme_override_font_sizes/font_size = 42
-text = "TR_CHANGE_MAP"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="download" type="Control" parent="widgets/online/maps" index="2" unique_id=1912237008]
-visible = false
-anchors_preset = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="description" type="Label" parent="widgets/online/maps/download" index="0" unique_id=64513766]
-layout_mode = 0
-anchor_left = 0.1
-anchor_top = 0.5
-anchor_right = 0.9
-anchor_bottom = 0.5
-offset_top = -150.0
-offset_bottom = -100.0
-theme_override_fonts/font = ExtResource("3_vc4q3")
-theme_override_font_sizes/font_size = 30
-text = "TR_DOWNLOADING_MAP"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="name" type="Label" parent="widgets/online/maps/download" index="1" unique_id=1127701371]
-layout_mode = 0
-anchor_left = 0.1
-anchor_top = 0.5
-anchor_right = 0.9
-anchor_bottom = 0.5
-offset_top = -80.0
-offset_bottom = -30.0
-theme_override_fonts/font = ExtResource("3_vc4q3")
-theme_override_font_sizes/font_size = 30
-text = "name"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="retry_button" type="TextureButton" parent="widgets/online/maps/download" index="2" unique_id=508259940]
-layout_mode = 0
-offset_left = 400.0
-offset_top = 200.0
-offset_right = 800.0
-offset_bottom = 300.0
-texture_normal = ExtResource("4_s7jy4")
-texture_pressed = ExtResource("5_bdg7k")
-texture_hover = ExtResource("6_a7skv")
-texture_focused = ExtResource("6_a7skv")
-
-[node name="label" type="Label" parent="widgets/online/maps/download/retry_button" index="0" unique_id=1762923865]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_fonts/font = ExtResource("7_o8rsi")
-theme_override_font_sizes/font_size = 42
-text = "TR_CONFIRM"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="busy" type="Control" parent="widgets/online/maps" index="3" unique_id=175253776]
+[node name="busy" type="Control" parent="widgets/online/maps" index="1" unique_id=175253776]
 visible = false
 anchors_preset = 0
 anchor_right = 1.0
@@ -482,7 +237,7 @@ text = "TR_CONNECTING"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="back_button" type="TextureButton" parent="widgets" parent_id_path=PackedInt32Array(2034454597) index="2" unique_id=152540346]
+[node name="back_button" type="TextureButton" parent="widgets" parent_id_path=PackedInt32Array(2034454597) index="1" unique_id=152540346]
 layout_mode = 0
 offset_left = 505.0
 offset_top = 640.0
@@ -508,13 +263,6 @@ vertical_alignment = 1
 [node name="animations" parent="." index="2" unique_id=1590705845]
 libraries/ = SubResource("AnimationLibrary_5hx6s")
 
-[connection signal="pressed" from="widgets/register/register_button" to="." method="_on_register_button_pressed"]
-[connection signal="pressed" from="widgets/online/maps/main/upload_button" to="." method="_on_upload_button_pressed"]
-[connection signal="pressed" from="widgets/online/maps/main/download_button" to="." method="_on_download_button_pressed"]
-[connection signal="focus_exited" from="widgets/online/maps/main/nickname" to="." method="_on_nickname_focus_exited"]
 [connection signal="pressed" from="widgets/online/maps/main/create_button" to="." method="_on_create_button_pressed"]
 [connection signal="pressed" from="widgets/online/maps/main/join_button" to="." method="_on_join_button_pressed"]
-[connection signal="pressed" from="widgets/online/maps/upload/confirm_upload_button" to="." method="_on_confirm_upload_button_pressed"]
-[connection signal="pressed" from="widgets/online/maps/upload/change_button" to="." method="_on_upload_button_pressed"]
-[connection signal="pressed" from="widgets/online/maps/download/retry_button" to="." method="_on_retry_button_pressed"]
 [connection signal="pressed" from="widgets/back_button" to="." method="_on_back_button_pressed"]

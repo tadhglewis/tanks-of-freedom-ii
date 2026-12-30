@@ -196,7 +196,7 @@ text = "dummy"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="copy_button" type="TextureButton" parent="widgets/join_code" index="1" unique_id=1155273976]
+[node name="invite_button" type="TextureButton" parent="widgets/join_code" index="1" unique_id=1155273976]
 layout_mode = 0
 offset_left = 464.0
 offset_right = 500.0
@@ -206,7 +206,7 @@ texture_pressed = ExtResource("9_dpp5c")
 texture_hover = ExtResource("10_hmkcc")
 texture_focused = ExtResource("10_hmkcc")
 
-[node name="tank" parent="widgets/join_code/copy_button" index="0" unique_id=735283182 instance=ExtResource("11_ssmau")]
+[node name="tank" parent="widgets/join_code/invite_button" index="0" unique_id=735283182 instance=ExtResource("11_ssmau")]
 position = Vector2(18, 18)
 
 [node name="start_button" type="TextureButton" parent="widgets" parent_id_path=PackedInt32Array(2034454597) index="7" unique_id=1208855682]
@@ -267,19 +267,30 @@ offset_right = 350.0
 offset_bottom = -20.0
 grow_vertical = 0
 
-[node name="downloading" type="Label" parent="." index="2" unique_id=1697692657]
-visible = false
+[node name="change_button" type="TextureButton" parent="widgets" parent_id_path=PackedInt32Array(2034454597) index="10"]
 layout_mode = 0
-offset_left = -500.0
-offset_top = -25.0
-offset_right = 500.0
-offset_bottom = 25.0
-theme_override_fonts/font = ExtResource("6_yotih")
-theme_override_font_sizes/font_size = 32
-text = "TR_DOWNLOADING_MAP"
+offset_left = 835.0
+offset_top = 485.0
+offset_right = 1025.0
+offset_bottom = 525.0
+texture_normal = ExtResource("5_rncjt")
+texture_pressed = ExtResource("6_wcimc")
+texture_hover = ExtResource("7_r14xm")
+texture_focused = ExtResource("7_r14xm")
+
+[node name="label" type="Label" parent="widgets/change_button" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("8_y4322")
+text = "TR_CHANGE_MAP"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[connection signal="pressed" from="widgets/join_code/copy_button" to="." method="_on_copy_button_pressed"]
+[connection signal="pressed" from="widgets/join_code/invite_button" to="." method="_on_invite_button_pressed"]
 [connection signal="pressed" from="widgets/start_button" to="." method="_on_start_button_pressed"]
 [connection signal="pressed" from="widgets/back_button" to="." method="_on_back_button_pressed"]
+[connection signal="pressed" from="widgets/change_button" to="." method="_on_change_button_pressed"]

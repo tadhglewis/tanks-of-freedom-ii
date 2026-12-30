@@ -4,6 +4,7 @@ extends Node2D
 
 var board: GameBoard
 @onready var menu_button: TextureButton = $"menu_button"
+@onready var menu_button_label: Label = $"menu_button/label"
 @onready var restart_button: TextureButton = $"restart_button"
 @onready var next_mission_button: TextureButton = $"next_mission_button"
 @onready var next_mission_button_label: Label = $"next_mission_button/label"
@@ -72,6 +73,12 @@ func configure_winner(winner: String) -> void:
 func disable_restart() -> void:
 	restart_button.hide()
 	menu_button.grab_focus()
+
+
+## The way back is to the lobby of the room, where everyone can play again.
+func show_as_online() -> void:
+	disable_restart()
+	menu_button_label.set_text("TR_ONLINE_BACK")
 
 
 func _setup_next_mission() -> void:

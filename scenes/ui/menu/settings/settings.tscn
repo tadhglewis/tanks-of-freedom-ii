@@ -11,7 +11,6 @@
 [ext_resource type="Texture2D" uid="uid://4ccwqkvp01tf" path="res://assets/gui/menu/backgrounds/sub_panel.png" id="8_pyc6j"]
 [ext_resource type="Texture2D" uid="uid://bbdwp6f0d3nib" path="res://assets/gui/menu/buttons/buttonMed_brown_pressed.png" id="9_3yekk"]
 [ext_resource type="Texture2D" uid="uid://dk8ep1qsmga0q" path="res://assets/gui/menu/buttons/buttonMed_brown_hover.png" id="10_o8msu"]
-[ext_resource type="PackedScene" uid="uid://o1l3w0lursuf" path="res://scenes/ui/menu/settings/settings_multi.tscn" id="11_ettfb"]
 [ext_resource type="FontFile" uid="uid://btstgc45ggura" path="res://assets/fonts/courier.tres" id="11_vkxpb"]
 
 [sub_resource type="Animation" id="3"]
@@ -253,28 +252,6 @@ text = "TR_GAMEPLAY"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="multiplayer" type="TextureButton" parent="widgets/tabs" unique_id=545225742]
-layout_mode = 0
-offset_top = 120.0
-offset_right = 190.0
-offset_bottom = 160.0
-texture_normal = ExtResource("8_ld2fy")
-texture_pressed = ExtResource("9_3yekk")
-texture_hover = ExtResource("10_o8msu")
-texture_focused = ExtResource("10_o8msu")
-
-[node name="label" type="Label" parent="widgets/tabs/multiplayer" unique_id=178490840]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_fonts/font = ExtResource("11_vkxpb")
-text = "TR_MULTIPLAYER"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="controls" type="TextureButton" parent="widgets/tabs" unique_id=564663249]
 layout_mode = 0
 offset_top = 500.0
@@ -321,12 +298,6 @@ offset_right = 0.0
 offset_bottom = 0.0
 
 [node name="settings_gameplay" parent="widgets/boxes" unique_id=103207432 instance=ExtResource("3")]
-visible = false
-layout_mode = 0
-offset_right = 0.0
-offset_bottom = 0.0
-
-[node name="settings_multi" parent="widgets/boxes" unique_id=964214066 instance=ExtResource("11_ettfb")]
 visible = false
 layout_mode = 0
 offset_right = 0.0
@@ -397,8 +368,6 @@ speed_scale = 4.0
 [connection signal="pressed" from="widgets/tabs/audio" to="." method="_on_audio_pressed"]
 [connection signal="focus_entered" from="widgets/tabs/gameplay" to="." method="hide_help"]
 [connection signal="pressed" from="widgets/tabs/gameplay" to="." method="_on_gameplay_pressed"]
-[connection signal="focus_entered" from="widgets/tabs/multiplayer" to="." method="hide_help"]
-[connection signal="pressed" from="widgets/tabs/multiplayer" to="." method="_on_multiplayer_pressed"]
 [connection signal="focus_entered" from="widgets/tabs/controls" to="." method="hide_help"]
 [connection signal="pressed" from="widgets/tabs/controls" to="." method="_on_controls_pressed"]
 [connection signal="focus_entered" from="widgets/back_button" to="." method="hide_help"]

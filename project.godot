@@ -42,6 +42,7 @@ SavesManager="*res://scripts/services/saves_manager.gd"
 Online="*res://scripts/services/online.gd"
 Multiplayer="*res://scripts/services/multiplayer.gd"
 Autodiscovery="*res://scripts/services/autodiscovery.gd"
+DevsListened="*res://addons/devslistened/devslistened.gd"
 Relay="*res://scripts/services/relay.gd"
 
 [debug]
@@ -56,6 +57,10 @@ window/size/viewport_height=800
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep_height"
 window/vsync/vsync_mode=false
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/devslistened/plugin.cfg")
 
 [filesystem]
 

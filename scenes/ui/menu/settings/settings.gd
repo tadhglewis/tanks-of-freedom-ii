@@ -18,7 +18,6 @@ extends Control
 @onready var video_panel: SettingsCategoryPanel = $"widgets/boxes/settings_video"
 @onready var audio_panel: SettingsCategoryPanel = $"widgets/boxes/settings_audio"
 @onready var gameplay_panel: SettingsCategoryPanel = $"widgets/boxes/settings_gameplay"
-@onready var multiplayer_panel: SettingsCategoryPanel = $"widgets/boxes/settings_multi"
 
 @onready var help: Control = $"help"
 @onready var help_text: Label = $"help/text"
@@ -63,7 +62,6 @@ func show_panel() -> void:
 	video_panel.hide()
 	audio_panel.hide()
 	gameplay_panel.hide()
-	multiplayer_panel.hide()
 	controls_button.show()
 	animations.play("show")
 	set_process_input(true)
@@ -86,7 +84,6 @@ func _on_general_pressed() -> void:
 	video_panel.hide()
 	audio_panel.hide()
 	gameplay_panel.hide()
-	multiplayer_panel.hide()
 	audio.play("menu_click")
 
 
@@ -95,7 +92,6 @@ func _on_video_pressed() -> void:
 	video_panel.show()
 	audio_panel.hide()
 	gameplay_panel.hide()
-	multiplayer_panel.hide()
 	audio.play("menu_click")
 
 
@@ -104,7 +100,6 @@ func _on_audio_pressed() -> void:
 	general_panel.hide()
 	audio_panel.show()
 	gameplay_panel.hide()
-	multiplayer_panel.hide()
 	audio.play("menu_click")
 
 
@@ -113,16 +108,6 @@ func _on_gameplay_pressed() -> void:
 	general_panel.hide()
 	audio_panel.hide()
 	gameplay_panel.show()
-	multiplayer_panel.hide()
-	audio.play("menu_click")
-
-
-func _on_multiplayer_pressed() -> void:
-	video_panel.hide()
-	general_panel.hide()
-	audio_panel.hide()
-	gameplay_panel.hide()
-	multiplayer_panel.show()
 	audio.play("menu_click")
 
 

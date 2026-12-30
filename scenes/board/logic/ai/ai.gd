@@ -6,6 +6,10 @@ var collector: AIActionsCollector
 
 var _ai_paused: bool = false
 var _ai_abort: bool = false
+## From the start of the computer's turn until it ends it.
+var is_running: bool = false
+## Paused, with nothing half done.
+var is_holding: bool = false
 
 const FAILSAFE: int = 4
 var _failsafe_counter: int = 0
@@ -20,6 +24,7 @@ func _init(board_object: GameBoard) -> void:
 
 
 func run() -> void:
+	is_running = true
 	_failsafe_counter = 0
 	_reserved_ap = 0
 	call_deferred("_ai_tick")
@@ -30,6 +35,7 @@ func reserve_ap(amount: int) -> void:
 
 
 func _finish_run() -> void:
+	is_running = false
 	board.end_turn()
 
 
@@ -37,6 +43,7 @@ func _ai_tick() -> void:
 	if _ai_abort:
 		return
 
+	is_holding = _ai_paused
 	while _ai_paused or board.map.camera.camera_in_transit or board.map.camera.script_operated:
 		var timer: SceneTreeTimer = board.get_tree().create_timer(0.1)
 		timer.connect("timeout", Callable(self, "_ai_tick"))

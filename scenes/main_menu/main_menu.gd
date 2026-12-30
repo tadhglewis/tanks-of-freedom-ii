@@ -13,10 +13,15 @@ extends Node3D
 @onready var campaign: CampaignManager = $"/root/Campaign"
 @onready var settings: GameSettings = $"/root/Settings"
 @onready var multiplayer_srv: MultiplayerManager = $"/root/Multiplayer"
+@onready var relay: OnlineRelay = $"/root/Relay"
 
 const MENU_TIMEOUT: float = 0.2
 
 var camera_reparented: bool = false
+
+## Which screen of the online room shows: "wait", "pick", "lobby", or "" outside a room.
+var room_screen: String = ""
+var room_screen_changing: bool = false
 
 
 func _ready() -> void:
@@ -75,11 +80,54 @@ func _intro_finished() -> void:
 	switcher.intro_played = true
 	$"ui/logo".show()
 	audio.track("menu")
-	if not match_setup.campaign_win:
+	relay.room_changed.connect(_update_room_screen)
+	relay.lobby_changed.connect(_update_room_screen)
+	if relay.in_room:
+		match_setup.campaign_win = false
+		_update_room_screen()
+	elif match_setup.campaign_win:
+		reopen_campaign_mission_selection_after_win()
+	elif relay.problem != "":
+		ui.show_online()
+	else:
 		ui.show_menu()
 
-	if match_setup.campaign_win:
-		reopen_campaign_mission_selection_after_win()
+
+func _get_room_screen() -> String:
+	if not relay.in_room:
+		return ""
+	if relay.match_id != 0:
+		return "wait"
+	if relay.is_server() and (relay.is_picking or relay.get_map() == ""):
+		return "pick"
+	return "wait" if relay.get_map() == "" else "lobby"
+
+
+## Everyone in a room sees the same: the host picks a map while the others wait, and then there is the lobby.
+func _update_room_screen() -> void:
+	if room_screen_changing or not is_inside_tree():
+		return
+	while room_screen != _get_room_screen():
+		room_screen_changing = true
+		match room_screen:
+			"wait":
+				ui.hide_online()
+			"pick":
+				_hide_online_match_map_picker()
+			"lobby":
+				ui.hide_online_lobby()
+		if room_screen != "":
+			await get_tree().create_timer(MENU_TIMEOUT).timeout
+
+		room_screen = _get_room_screen()
+		match room_screen:
+			"pick":
+				_show_online_match_map_picker()
+			"lobby":
+				ui.show_online_lobby()
+			_:
+				ui.show_online()
+		room_screen_changing = false
 
 
 func open_picker() -> void:
@@ -214,66 +262,6 @@ func close_online() -> void:
 	ui.show_menu()
 
 
-func open_upload_picker() -> void:
-	ui.hide_online()
-	await get_tree().create_timer(MENU_TIMEOUT).timeout
-	ui.picker.set_select_mode()
-	ui.picker.lock_tab_bar()
-	ui.show_picker()
-
-	ui.picker.bind_cancel(self, "close_upload_picker")
-	ui.picker.bind_success(self, "handle_upload_output")
-
-
-func close_upload_picker() -> void:
-	ui.hide_picker()
-	gamepad_adapter.enable()
-	await get_tree().create_timer(MENU_TIMEOUT).timeout
-	ui.picker.unlock_tab_bar()
-	ui.show_online()
-
-
-func handle_upload_output(args: Array[Variant]) -> void:
-	ui.hide_picker()
-	gamepad_adapter.enable()
-	await get_tree().create_timer(MENU_TIMEOUT).timeout
-	ui.picker.unlock_tab_bar()
-	ui.online.selected_upload_map = args[0]
-	ui.show_online()
-
-
-func open_download_picker() -> void:
-	ui.hide_online()
-	await get_tree().create_timer(MENU_TIMEOUT).timeout
-	ui.picker.set_browse_mode()
-	ui.show_picker()
-
-	ui.picker.bind_cancel(self, "close_download_picker")
-	ui.picker.bind_success(self, "handle_download_output")
-
-
-func close_download_picker() -> void:
-	ui.hide_picker()
-	gamepad_adapter.enable()
-	await get_tree().create_timer(MENU_TIMEOUT).timeout
-	ui.picker.unlock_tab_bar()
-	ui.picker.list_mode = ui.picker.map_list_service.LIST_STOCK
-	ui.picker.current_page = 0
-	ui.online.selected_download_map = ""
-	ui.show_online()
-
-
-func handle_download_output(args: Array[Variant]) -> void:
-	ui.hide_picker()
-	gamepad_adapter.enable()
-	await get_tree().create_timer(MENU_TIMEOUT).timeout
-	ui.picker.unlock_tab_bar()
-	ui.picker.list_mode = ui.picker.map_list_service.LIST_STOCK
-	ui.picker.current_page = 0
-	ui.online.selected_download_map = args[0]
-	ui.show_online()
-
-
 func open_multiplayer() -> void:
 	ui.hide_menu()
 	await get_tree().create_timer(MENU_TIMEOUT).timeout
@@ -332,41 +320,45 @@ func close_multiplayer_lobby() -> void:
 func open_online_match_map_picker() -> void:
 	ui.hide_online()
 	await get_tree().create_timer(MENU_TIMEOUT).timeout
+	_show_online_match_map_picker()
+
+
+func _show_online_match_map_picker() -> void:
 	ui.picker.set_select_mode()
-	ui.picker.lock_custom_maps()
+	ui.picker.lock_tab_bar(ui.picker.map_list_service.LIST_STOCK)
 	ui.show_picker()
 
 	ui.picker.bind_cancel(self, "close_online_match_map_picker")
 	ui.picker.bind_success(self, "handle_online_match_map_picker_output")
 
 
-func close_online_match_map_picker() -> void:
+func _hide_online_match_map_picker() -> void:
 	ui.hide_picker()
 	gamepad_adapter.enable()
-	await get_tree().create_timer(MENU_TIMEOUT).timeout
 	ui.picker.unlock_tab_bar()
+
+
+func close_online_match_map_picker() -> void:
+	if relay.in_room:
+		if relay.get_map() != "":
+			relay.is_picking = false
+			_update_room_screen()
+		else:
+			relay.close_game()
+		return
+	_hide_online_match_map_picker()
+	await get_tree().create_timer(MENU_TIMEOUT).timeout
 	ui.show_online()
 
 
 func handle_online_match_map_picker_output(args: Array[Variant]) -> void:
-	ui.hide_picker()
-	gamepad_adapter.enable()
+	if relay.in_room:
+		relay.choose_map(args[0])
+		return
+	_hide_online_match_map_picker()
 	await get_tree().create_timer(MENU_TIMEOUT).timeout
-	ui.picker.unlock_tab_bar()
 	ui.show_online()
 	ui.online.init_match(args[0])
-
-
-func open_online_lobby() -> void:
-	ui.hide_online()
-	await get_tree().create_timer(MENU_TIMEOUT).timeout
-	ui.show_online_lobby()
-
-
-func close_online_lobby() -> void:
-	ui.hide_online_lobby()
-	await get_tree().create_timer(MENU_TIMEOUT).timeout
-	ui.show_online()
 
 
 func open_credits() -> void:

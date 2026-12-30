@@ -940,6 +940,13 @@ func main_menu() -> void:
 	switcher.main_menu()
 
 
+## Friends play together from now on. This match can go on later, from the autosave.
+func leave_for_room() -> void:
+	if not state.is_current_player_ai() and not ui.summary.is_visible():
+		perform_autosave()
+	ai.abort()
+
+
 func destroy_explosion_with_delay(explosion_object: ExplosionFx, delay: float) -> void:
 	await get_tree().create_timer(delay).timeout
 	explosion_object.queue_free()
