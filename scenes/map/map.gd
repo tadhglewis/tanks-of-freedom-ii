@@ -39,6 +39,15 @@ func _ready() -> void:
 	if not settings.get_option("decorations"):
 		tiles_frames_anchor.hide()
 
+	if OS.has_feature("web"):
+		_match_desktop_light()
+
+
+## Godot's web renderer adds sunlight with shadows on top of the finished colours, which washes them out. Weaker light looks like the desktop version again.
+func _match_desktop_light() -> void:
+	($"DirectionalLight3D" as DirectionalLight3D).light_energy = 0.5
+	($"WorldEnvironment" as WorldEnvironment).environment.ambient_light_energy = 0.7
+
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
