@@ -73,6 +73,9 @@ func _freeze() -> void:
 	if all_players_loaded:
 		_let_go()
 		all_players_loaded = false
+	if relay.is_away(int(state.get_current_param("peer_id"))):
+		# What they had selected is gone for them too.
+		unselect_tile()
 	_manage_cinematic_bars()
 	_show_who_we_wait_for()
 

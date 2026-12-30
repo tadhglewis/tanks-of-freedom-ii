@@ -84,6 +84,8 @@ var last_shake_time: float = 0
 
 var snap_tile_box_to_camera: bool = true
 var mouse_drag: bool = false
+## Until it moves, Godot takes the mouse to be in the top left corner, and the view would run off to there.
+static var mouse_has_moved: bool = false
 var mouse_click_position: Vector2 = Vector2(-1, -1)
 
 var camera_pan: Vector2 = Vector2(0, 0)
@@ -127,6 +129,9 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		mouse_has_moved = true
+
 	if not get_window().has_focus():
 		return
 
@@ -510,7 +515,7 @@ func _on_edge_pan(direction_vector: Array) -> void:
 		camera_pan.y = 0
 		return
 
-	if not settings.get_option("edge_pan"):
+	if not settings.get_option("edge_pan") or not mouse_has_moved:
 		return
 
 	if direction_vector[0] != null:

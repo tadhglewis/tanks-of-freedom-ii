@@ -394,6 +394,10 @@ func is_offline() -> bool:
 	return _is_offline
 
 
+func is_away(player: int) -> bool:
+	return players.has(player) and players[player]["away"]
+
+
 ## Someone with a side who has no connection now, or "".
 func get_away_name() -> String:
 	for player: int in _waiting:
